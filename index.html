@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COE233 — Grade Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700;9..144,800&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f1115;
+    --bg-2:#15181f;
+    --panel:#1a1e27;
+    --panel-2:#20242f;
+    --line:#2a2f3c;
+    --ink:#e8e6df;
+    --ink-dim:#8a8e9a;
+    --ink-faint:#5a5e6a;
+    --accent:#e8c547;
+    --accent-2:#7dd3a9;
+    --pink:#e07a8b;
+    --blue:#7aa7e0;
+    --red:#e0726b;
+    --serif:'Fraunces',Georgia,serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--ink);font-family:var(--mono);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  body{padding:32px 28px 80px;max-width:1400px;margin:0 auto;background-image:radial-gradient(circle at 20% 10%,rgba(232,197,71,0.04),transparent 40%),radial-gradient(circle at 80% 80%,rgba(125,211,169,0.03),transparent 40%)}
+
+  /* Header */
+  .head{display:flex;flex-direction:column;border-bottom:1px solid var(--line);padding-bottom:24px;margin-bottom:32px;position:relative}
+  .crumb{font-family:var(--mono);font-size:11px;color:var(--ink-faint);letter-spacing:0.18em;text-transform:uppercase;margin-bottom:14px;display:flex;gap:16px;align-items:center}
+  .crumb .dot{width:6px;height:6px;background:var(--accent);border-radius:50%;animation:pulse 2.5s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+  h1{font-family:var(--serif);font-weight:400;font-size:54px;letter-spacing:-0.02em;line-height:1.02;color:var(--ink)}
+  h1 em{font-style:italic;color:var(--accent);font-weight:300}
+  .sub{font-family:var(--serif);font-style:italic;color:var(--ink-dim);font-size:18px;margin-top:8px;max-width:680px;font-weight:300}
+  .meta-row{margin-top:20px;display:flex;flex-wrap:wrap;gap:24px;font-size:11px;color:var(--ink-faint);letter-spacing:0.1em;text-transform:uppercase}
+  .meta-row span b{color:var(--ink);font-weight:500}
+
+  /* Section headers */
+  section{margin-top:48px}
+  .sec-head{display:flex;align-items:baseline;gap:16px;margin-bottom:22px;padding-bottom:10px;border-bottom:1px dashed var(--line)}
+  .sec-num{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:0.2em}
+  .sec-title{font-family:var(--serif);font-size:28px;font-weight:400;letter-spacing:-0.01em}
+  .sec-note{font-family:var(--serif);font-style:italic;color:var(--ink-dim);font-size:14px;margin-left:auto}
+
+  /* Stat cards row */
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:24px}
+  .stat{background:var(--panel);border:1px solid var(--line);padding:18px 18px;border-radius:2px;position:relative;overflow:hidden}
+  .stat::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--accent)}
+  .stat.f::before{background:var(--pink)}
+  .stat.m::before{background:var(--blue)}
+  .stat-label{font-size:10px;letter-spacing:0.16em;color:var(--ink-faint);text-transform:uppercase;margin-bottom:8px}
+  .stat-val{font-family:var(--serif);font-size:32px;font-weight:500;letter-spacing:-0.02em;color:var(--ink)}
+  .stat-sub{font-family:var(--mono);font-size:11px;color:var(--ink-dim);margin-top:4px}
+
+  /* Comparison table */
+  .compare{display:grid;grid-template-columns:200px 1fr 1fr;gap:0;background:var(--panel);border:1px solid var(--line);border-radius:2px;overflow:hidden}
+  .compare > div{padding:14px 18px;border-bottom:1px solid var(--line);font-size:13px;display:flex;align-items:center}
+  .compare > div:nth-child(3n+1){background:var(--bg-2);font-family:var(--mono);font-size:11px;letter-spacing:0.12em;color:var(--ink-dim);text-transform:uppercase}
+  .compare > div:nth-child(3n+2){border-left:1px solid var(--line);font-family:var(--serif);font-size:18px;font-weight:500;color:var(--pink)}
+  .compare > div:nth-child(3n+3){border-left:1px solid var(--line);font-family:var(--serif);font-size:18px;font-weight:500;color:var(--blue)}
+  .compare > div:nth-last-child(-n+3){border-bottom:none}
+  .compare-head{font-family:var(--serif) !important;font-size:14px !important;color:var(--ink) !important;font-weight:600 !important;background:var(--panel-2) !important;letter-spacing:0 !important;text-transform:none !important}
+
+  /* Distribution chart */
+  .chart-wrap{background:var(--panel);border:1px solid var(--line);padding:24px;border-radius:2px}
+  .chart-title{font-family:var(--serif);font-size:18px;margin-bottom:4px}
+  .chart-sub{font-size:11px;color:var(--ink-dim);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:18px}
+  .hist{display:flex;align-items:flex-end;gap:6px;height:200px;padding:0 4px;border-bottom:1px solid var(--line);position:relative}
+  .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;position:relative}
+  .bar{width:100%;background:linear-gradient(180deg,var(--accent),#c9a834);border-radius:1px 1px 0 0;transition:all 0.4s cubic-bezier(.2,.8,.2,1);position:relative;cursor:pointer}
+  .bar.f{background:linear-gradient(180deg,var(--pink),#b85e6e)}
+  .bar.m{background:linear-gradient(180deg,var(--blue),#5783b8)}
+  .bar:hover{filter:brightness(1.15)}
+  .bar-val{position:absolute;top:-18px;font-size:10px;color:var(--ink-dim);font-family:var(--mono)}
+  .bar-label{font-size:10px;color:var(--ink-faint);text-align:center;letter-spacing:0.05em;margin-top:6px}
+  .legend{display:flex;gap:20px;margin-top:14px;font-size:11px;color:var(--ink-dim);letter-spacing:0.08em;text-transform:uppercase}
+  .legend span{display:flex;align-items:center;gap:8px}
+  .legend i{width:12px;height:12px;display:inline-block;border-radius:2px;font-style:normal}
+
+  /* Controls */
+  .lab{background:var(--panel);border:1px solid var(--line);padding:28px;border-radius:2px;margin-top:8px}
+  .lab-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+  @media(max-width:900px){.lab-grid{grid-template-columns:1fr}}
+  .control{margin-bottom:22px}
+  .control-label{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;font-size:11px;letter-spacing:0.14em;color:var(--ink-dim);text-transform:uppercase}
+  .control-label b{font-family:var(--serif);font-size:22px;color:var(--accent);font-weight:500;letter-spacing:-0.01em}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;background:var(--bg-2);border-radius:2px;outline:none;cursor:pointer}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--accent)}
+  input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--accent);cursor:pointer;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--accent)}
+  .range-marks{display:flex;justify-content:space-between;font-size:9px;color:var(--ink-faint);margin-top:4px;font-family:var(--mono)}
+  .seg{display:flex;background:var(--bg-2);border:1px solid var(--line);border-radius:2px;padding:3px;gap:2px}
+  .seg button{flex:1;background:transparent;border:none;padding:8px 12px;color:var(--ink-dim);font-family:var(--mono);font-size:11px;cursor:pointer;letter-spacing:0.1em;text-transform:uppercase;border-radius:1px;transition:all 0.2s}
+  .seg button.active{background:var(--accent);color:#0f1115;font-weight:600}
+  .seg button:hover:not(.active){color:var(--ink)}
+
+  /* Result panel */
+  .result-panel{background:var(--bg-2);border:1px solid var(--line);padding:24px;border-radius:2px}
+  .result-grade{font-family:var(--serif);font-size:72px;font-weight:500;letter-spacing:-0.04em;line-height:1;margin-bottom:6px;color:var(--accent);transition:all 0.3s}
+  .result-grade .pm{font-size:42px;vertical-align:super;color:var(--ink-dim);font-weight:400;margin-left:-4px}
+  .result-num{font-family:var(--serif);font-size:24px;font-style:italic;color:var(--ink-dim);margin-bottom:18px}
+  .result-num b{color:var(--ink);font-style:normal;font-weight:500}
+
+  /* Grade dist horizontal */
+  .gd{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+  .gd-row{display:grid;grid-template-columns:38px 1fr 50px 38px;align-items:center;gap:10px;font-family:var(--mono);font-size:11px}
+  .gd-letter{font-family:var(--serif);font-size:14px;font-weight:600;color:var(--ink)}
+  .gd-bar-wrap{background:var(--bg-2);height:18px;border-radius:1px;overflow:hidden;position:relative}
+  .gd-bar{height:100%;background:linear-gradient(90deg,var(--accent-2),#5fb088);transition:width 0.4s cubic-bezier(.2,.8,.2,1)}
+  .gd-bar.me{background:linear-gradient(90deg,var(--accent),#c9a834);box-shadow:inset 0 0 0 1px rgba(255,255,255,0.2)}
+  .gd-count{color:var(--ink-dim);text-align:right}
+  .gd-pct{color:var(--ink-faint);text-align:right;font-size:10px}
+
+  /* You marker */
+  .you-marker{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--ink-faint);letter-spacing:0.1em;text-transform:uppercase;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+  .you-marker b{color:var(--accent);font-family:var(--serif);font-size:13px;letter-spacing:0;text-transform:none}
+
+  /* Table */
+  table{width:100%;border-collapse:collapse;font-size:12px;background:var(--panel);border:1px solid var(--line)}
+  th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);font-family:var(--mono)}
+  th{font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-dim);background:var(--bg-2);font-weight:500;text-align:right;position:sticky;top:0}
+  th:first-child,td:first-child{text-align:left}
+  tbody tr:hover{background:var(--bg-2)}
+  td.lo{color:var(--red)}
+  td.hi{color:var(--accent-2)}
+  .table-wrap{max-height:380px;overflow-y:auto;border:1px solid var(--line);border-radius:2px}
+  .table-wrap::-webkit-scrollbar{width:6px}
+  .table-wrap::-webkit-scrollbar-track{background:var(--bg-2)}
+  .table-wrap::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+
+  /* Notes */
+  .note{background:var(--bg-2);border-left:3px solid var(--accent);padding:14px 18px;margin-top:14px;font-size:12px;color:var(--ink-dim);line-height:1.7;font-family:var(--mono)}
+  .note b{color:var(--accent);font-family:var(--serif);font-size:14px}
+
+  /* Scenarios */
+  .scenario-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:14px}
+  .scn{background:var(--panel);border:1px solid var(--line);padding:16px;border-radius:2px;cursor:pointer;transition:all 0.2s}
+  .scn:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .scn-label{font-family:var(--mono);font-size:10px;letter-spacing:0.14em;color:var(--ink-dim);text-transform:uppercase;margin-bottom:6px}
+  .scn-val{font-family:var(--serif);font-size:24px;font-weight:500;color:var(--ink)}
+  .scn-sub{font-size:11px;color:var(--ink-faint);margin-top:4px;font-family:var(--mono)}
+
+  /* Insight callouts */
+  .insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:16px}
+  .insight{background:var(--panel);border:1px solid var(--line);padding:18px;border-radius:2px;position:relative}
+  .insight-tag{font-family:var(--mono);font-size:9px;letter-spacing:0.18em;color:var(--accent);text-transform:uppercase;margin-bottom:8px}
+  .insight-title{font-family:var(--serif);font-size:17px;font-weight:500;margin-bottom:6px;color:var(--ink)}
+  .insight-body{font-size:12px;color:var(--ink-dim);line-height:1.65}
+  .insight-body b{color:var(--ink);font-weight:500}
+
+  /* Curve setup */
+  .curve-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:18px 0}
+  .curve-stat{background:var(--bg-2);padding:14px;border:1px solid var(--line);border-radius:2px}
+  .curve-stat-label{font-size:10px;letter-spacing:0.14em;color:var(--ink-faint);text-transform:uppercase;margin-bottom:6px}
+  .curve-stat-val{font-family:var(--serif);font-size:22px;font-weight:500}
+
+  /* tiny */
+  .footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);font-size:10px;color:var(--ink-faint);letter-spacing:0.14em;text-transform:uppercase;text-align:center}
+
+  /* hover details for histogram */
+  .tooltip{position:absolute;background:#000;border:1px solid var(--accent);padding:8px 10px;font-size:11px;color:var(--ink);pointer-events:none;opacity:0;transition:opacity 0.15s;z-index:10;font-family:var(--mono);white-space:nowrap;border-radius:2px}
+  .tooltip.show{opacity:1}
+</style>
+</head>
+<body>
+
+<header class="head">
+  <div class="crumb"><span class="dot"></span><span>COE 233 · COMPUTER ORGANIZATION & ASSEMBLY · KFUPM · TERM 251</span></div>
+  <h1>The Grade <em>Lab</em></h1>
+  <p class="sub">A live forecast of where your final mark might land — built from the actual coursework data of both sections, before the final exam is written.</p>
+  <div class="meta-row">
+    <span>♀ FEMALE SECTION · <b>17 students</b></span>
+    <span>♂ MALE SECTION · <b>28 students</b></span>
+    <span>COMBINED · <b>45 students</b></span>
+    <span>OUT OF · <b>100 (75 cw + 25 final + ±2 abs)</b></span>
+  </div>
+</header>
+
+<!-- SECTION 1: KEY NUMBERS -->
+<section>
+  <div class="sec-head">
+    <span class="sec-num">§ 01</span>
+    <h2 class="sec-title">The state of play</h2>
+    <span class="sec-note">going into the final — coursework only</span>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat"><div class="stat-label">Combined mean</div><div class="stat-val">45.9</div><div class="stat-sub">out of 75 — 61.2%</div></div>
+    <div class="stat f"><div class="stat-label">Female mean</div><div class="stat-val">45.4</div><div class="stat-sub">σ = 11.5 · range 19.6–61.9</div></div>
+    <div class="stat m"><div class="stat-label">Male mean</div><div class="stat-val">46.2</div><div class="stat-sub">σ = 10.3 · range 19.6–68.4</div></div>
+    <div class="stat"><div class="stat-label">Median</div><div class="stat-val">46.4</div><div class="stat-sub">half the class is above this</div></div>
+  </div>
+
+  <div class="note">
+    <b>Reading this</b><br>
+    The two sections are within <b>0.8 points</b> of each other on coursework — statistically a tie. The male section has a slightly wider spread (one student at 68.4, the class high) but also more low-end stragglers. The female section is more clustered around the mean. <b>The story this term is not a gender gap; it's a depth-of-class problem</b> — the average sits at roughly <b>61% coursework completion</b>, which is C territory before the final and the curve.
+  </div>
+</section>
+
+<!-- SECTION 2: SIDE BY SIDE -->
+<section>
+  <div class="sec-head">
+    <span class="sec-num">§ 02</span>
+    <h2 class="sec-title">Female vs. Male, line by line</h2>
+    <span class="sec-note">where each section actually differs</span>
+  </div>
+
+  <div class="compare">
+    <div class="compare-head">Component</div>
+    <div class="compare-head">Female section</div>
+    <div class="compare-head">Male section</div>
+
+    <div>Quizzes /16</div><div>8.63 <span style="color:var(--ink-faint);font-size:11px;font-family:var(--mono);margin-left:8px">53.9%</span></div><div>8.55 <span style="color:var(--ink-faint);font-size:11px;font-family:var(--mono);margin-left:8px">53.4%</span></div>
+
+    <div>Homeworks /9</div><div>7.98 <span style="color:var(--ink-faint);font-size:11px;font-family:var(--mono);margin-left:8px">88.7%</span></div><div>8.00 <span style="color:var(--ink-faint);font-size:11px;font-family:var(--mono);margin-left:8px">88.9%</span></div>
+
+    <div>Exam 1 /120</div><div>82.7 <span style="color:var(--ink-faint);font-size:11px;font-family:var(--mono);margin-left:8px">68.9%</span></div><div>85.6 <span style="color:var(--ink-faint);font-size:11px;font-family:var(--mono);margin-left:8px">71.4%</span></div>
+
+    <div>Exam 2 /100</div><div>49.6 <span style="color:var(--ink-faint);font-size:11px;font-family:var(--mono);margin-left:8px">49.6%</span></div><div>55.6 <span style="color:var(--ink-faint);font-size:11px;font-family:var(--mono);margin-left:8px">55.6%</span></div>
+
+    <div>Absences (mean)</div><div>2.82</div><div>4.11</div>
+
+    <div>Total coursework /75</div><div>45.4</div><div>46.2</div>
+  </div>
+
+  <div class="insights">
+    <div class="insight">
+      <div class="insight-tag">▲ MALE EDGE</div>
+      <div class="insight-title">Exams, marginally</div>
+      <div class="insight-body">Boys outscored girls on both majors — by <b>+2.9 pts on Exam 1</b> and <b>+6.0 pts on Exam 2</b>. The Exam 2 gap is the single biggest differentiator between the sections.</div>
+    </div>
+    <div class="insight">
+      <div class="insight-tag">▲ FEMALE EDGE</div>
+      <div class="insight-title">Showing up</div>
+      <div class="insight-body">Girls average <b>2.82 absences</b> vs. boys' <b>4.11</b>. Under the ±2 absence rule, this is worth roughly <b>1.3 points on the final mark</b> — enough to erase the Exam 2 gap entirely.</div>
+    </div>
+    <div class="insight">
+      <div class="insight-tag">≈ DEAD HEAT</div>
+      <div class="insight-title">Quizzes & HWs</div>
+      <div class="insight-body">Both sections converge on quizzes (~54%, the weakest component term-wide) and HWs (~89%, the strongest). Whatever's happening on quizzes is happening to everyone.</div>
+    </div>
+    <div class="insight">
+      <div class="insight-tag">! WATCHFUL</div>
+      <div class="insight-title">Exam 2 was brutal</div>
+      <div class="insight-body">The class averaged <b>53.3%</b> on Exam 2 — the lowest component score by a wide margin. If the final exam looks like Exam 2, the curve will need to be generous.</div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 3: HISTOGRAM -->
+<section>
+  <div class="sec-head">
+    <span class="sec-num">§ 03</span>
+    <h2 class="sec-title">Distribution of coursework</h2>
+    <span class="sec-note">where the class actually sits</span>
+  </div>
+
+  <div class="chart-wrap">
+    <div class="chart-title">Total coursework — both sections</div>
+    <div class="chart-sub">bucketed by 5-point bins · out of 75</div>
+    <div id="combinedHist" class="hist"></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>Both sections</span></div>
+  </div>
+
+  <div class="chart-wrap" style="margin-top:18px">
+    <div class="chart-title">Side by side</div>
+    <div class="chart-sub">female vs. male, same bins</div>
+    <div id="splitHist" class="hist"></div>
+    <div class="legend">
+      <span><i style="background:var(--pink)"></i>Female</span>
+      <span><i style="background:var(--blue)"></i>Male</span>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 4: THE LAB -->
+<section>
+  <div class="sec-head">
+    <span class="sec-num">§ 04</span>
+    <h2 class="sec-title">The lab — what could happen</h2>
+    <span class="sec-note">play with the knobs, see your grade move</span>
+  </div>
+
+  <div class="lab">
+    <div class="lab-grid">
+      <!-- LEFT: Controls -->
+      <div>
+        <div class="control">
+          <div class="control-label"><span>Your current coursework /75</span><b id="myCwLabel">46.0</b></div>
+          <input type="range" id="myCw" min="15" max="75" value="46" step="0.5">
+          <div class="range-marks"><span>15</span><span>30</span><span>45</span><span>60</span><span>75</span></div>
+        </div>
+
+        <div class="control">
+          <div class="control-label"><span>Your final exam /25</span><b id="myFinalLabel">15.0</b></div>
+          <input type="range" id="myFinal" min="0" max="25" value="15" step="0.5">
+          <div class="range-marks"><span>0</span><span>6</span><span>12</span><span>18</span><span>25</span></div>
+        </div>
+
+        <div class="control">
+          <div class="control-label"><span>Your absences</span><b id="myAbsLabel">2</b></div>
+          <input type="range" id="myAbs" min="0" max="10" value="2" step="1">
+          <div class="range-marks"><span>0 (+2)</span><span>2 (0)</span><span>4 (-2)</span><span>6 (-4)</span><span>10 (-8)</span></div>
+        </div>
+
+        <div class="control">
+          <div class="control-label" style="margin-bottom:14px"><span>Class final-exam scenario</span><b id="classFinalLabel" style="font-size:14px;font-family:var(--mono);letter-spacing:0.1em">REALISTIC</b></div>
+          <div class="seg" id="classFinalSeg">
+            <button data-mult="0.45">Brutal</button>
+            <button data-mult="0.55" class="active">Realistic</button>
+            <button data-mult="0.65">Kind</button>
+            <button data-mult="0.75">Easy</button>
+          </div>
+          <div style="font-size:11px;color:var(--ink-faint);margin-top:8px;line-height:1.6">
+            Sets the <em>class average</em> on the final as a % of 25. The class has averaged 55–71% on prior majors.
+          </div>
+        </div>
+
+        <div class="control">
+          <div class="control-label" style="margin-bottom:14px"><span>Curve target (after final)</span><b id="curveLabel" style="font-size:14px;font-family:var(--mono);letter-spacing:0.1em">B AVG</b></div>
+          <div class="seg" id="curveSeg">
+            <button data-curve="C+">C+ avg (75)</button>
+            <button data-curve="B-">Soft B (78)</button>
+            <button data-curve="B" class="active">B avg (80)</button>
+            <button data-curve="none">No curve</button>
+          </div>
+          <div style="font-size:11px;color:var(--ink-faint);margin-top:8px;line-height:1.6">
+            The curve shifts <em>everyone</em> by the same amount so the class average lands on the target letter.
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Result -->
+      <div class="result-panel">
+        <div style="font-size:10px;letter-spacing:0.18em;color:var(--ink-faint);text-transform:uppercase;margin-bottom:8px">Your projected final grade</div>
+        <div class="result-grade" id="myGrade">B<span class="pm">+</span></div>
+        <div class="result-num"><b id="myFinalScore">82.3</b> out of 100 <span style="color:var(--ink-faint)" id="myFinalRaw">(raw 80.3 + curve +2.0)</span></div>
+
+        <div style="font-size:10px;letter-spacing:0.18em;color:var(--ink-faint);text-transform:uppercase;margin:18px 0 10px">Class grade distribution</div>
+        <div class="gd" id="gradeDist"></div>
+
+        <div class="you-marker">
+          <span>YOU RANK</span>
+          <b id="myRank">#15 of 45</b>
+          <span style="color:var(--ink-faint)" id="myPercentile">— top 33%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 5: PRESETS -->
+<section>
+  <div class="sec-head">
+    <span class="sec-num">§ 05</span>
+    <h2 class="sec-title">Final-exam targets</h2>
+    <span class="sec-note">how much final exam = which grade</span>
+  </div>
+
+  <p style="font-size:13px;color:var(--ink-dim);margin-bottom:14px;line-height:1.7;max-width:760px">Holds your coursework and absences fixed at the values you set above. Each card shows what final-exam score gets you to that letter, <b>under the currently selected curve scenario</b>. Click one to load it into the lab.</p>
+
+  <div class="scenario-grid" id="scenarios"></div>
+</section>
+
+<!-- SECTION 6: FULL TABLE -->
+<section>
+  <div class="sec-head">
+    <span class="sec-num">§ 06</span>
+    <h2 class="sec-title">Every student, every column</h2>
+    <span class="sec-note">the raw numbers</span>
+  </div>
+
+  <div class="seg" style="max-width:240px;margin-bottom:14px" id="tableSeg">
+    <button data-view="all" class="active">All 45</button>
+    <button data-view="female">Female</button>
+    <button data-view="male">Male</button>
+  </div>
+
+  <div class="table-wrap">
+    <table id="dataTable">
+      <thead>
+        <tr>
+          <th>#</th><th>Sec</th>
+          <th>Q /16</th><th>HW /9</th><th>E1 /120</th><th>E2 /100</th>
+          <th>Abs</th><th>CW /75</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- SECTION 7: TAKEAWAYS -->
+<section>
+  <div class="sec-head">
+    <span class="sec-num">§ 07</span>
+    <h2 class="sec-title">What to make of all this</h2>
+    <span class="sec-note">if you read nothing else</span>
+  </div>
+
+  <div class="insights">
+    <div class="insight">
+      <div class="insight-tag">№ 01</div>
+      <div class="insight-title">The curve will be generous</div>
+      <div class="insight-body">With a 61% coursework average, a no-curve outcome would put the class average around <b>C / C-</b>. KFUPM rarely lets a major course land there. <b>A B-average curve is the most realistic scenario</b>, with a soft B / C+ being the worst plausible outcome.</div>
+    </div>
+    <div class="insight">
+      <div class="insight-tag">№ 02</div>
+      <div class="insight-title">Your final exam is worth ~5 letters</div>
+      <div class="insight-body">Move the final-exam slider in the lab. Going from a <b>10 → 22</b> on the final shifts most students by <b>three to four letter grades</b>. The final is the highest-leverage thing left this term.</div>
+    </div>
+    <div class="insight">
+      <div class="insight-tag">№ 03</div>
+      <div class="insight-title">Absences matter more than you think</div>
+      <div class="insight-body">The swing from 0 absences (+2) to 4 absences (-2) is <b>4 raw points</b> — roughly one letter grade. If you're sitting on the edge of a letter boundary, attendance is doing real work.</div>
+    </div>
+    <div class="insight">
+      <div class="insight-tag">№ 04</div>
+      <div class="insight-title">Quizzes are the soft underbelly</div>
+      <div class="insight-body">At 54% average, quizzes are the worst-performed component in the class. If you've been doing better than average here, you're already above the median by more than the number suggests.</div>
+    </div>
+    <div class="insight">
+      <div class="insight-tag">№ 05</div>
+      <div class="insight-title">Top of the class is winnable</div>
+      <div class="insight-body">The highest coursework score is <b>68.4</b> — only 6.6 below the cap. If you finish around there and ace the final (22+/25), you can crack <b>A / A+</b> even before the curve.</div>
+    </div>
+    <div class="insight">
+      <div class="insight-tag">№ 06</div>
+      <div class="insight-title">The bottom can still pass</div>
+      <div class="insight-body">A coursework score in the low 30s plus a final of 17/25 plus the curve lands somewhere around <b>C / C-</b>. Below that range it gets hard, but the bar to pass is not where it looks like it is without the curve.</div>
+    </div>
+  </div>
+</section>
+
+<div class="footer">— END · COE 233 · all numbers are projections, not promises —</div>
+
+<div id="tooltip" class="tooltip"></div>
+
+<script>
+// =========================================================
+// DATA
+// =========================================================
+const COLUMNS = ["Q1","Q2","Q3","Q4","Q5","Q6","HW1","HW2","HW3","HW4","TQ","THW","E1","E2","Abs","CW"];
+
+const female = [
+  [7,8,8.5,0.5,2,7,53,40,188,139,8.3,8.0,80.0,43.0,2,43.7],
+  [null,2.5,null,0.5,1.5,2,39,58,160,150,1.9,7.8,30.5,18.0,3,19.6],
+  [10,9,8,4,7.5,5,53,50,135,125,10.9,7.0,113.0,82.0,2,61.9],
+  [7,9,7.5,4,6,6,53,63,200,140,9.9,8.7,99.0,70.5,3,55.9],
+  [8,5,5,6,2,9,53,62,195,146,8.8,8.7,88.5,60.0,3,49.9],
+  [10,8.5,8,7,5.5,6,36,57,185,100,11.3,7.2,85.0,56.5,1,51.3],
+  [9,6,5.5,5,1.5,6,51,55,160,135,8.3,7.7,67.5,15.0,6,29.7],
+  [10,10,6.5,6.5,5,7,53,50,190,138,11.3,8.3,108.0,78.5,2,61.6],
+  [9,5,1.5,5.5,6,6,53,58,200,150,8.3,8.8,69.5,44.5,3,41.7],
+  [10,7.5,6.5,2,3.5,10,53,55,175,135,9.9,8.0,106.5,61.5,2,55.4],
+  [6,3.5,1,1,3,7,49,62,180,144,5.4,8.3,62.5,40.0,2,36.7],
+  [6,8.5,6,3.5,2.5,7,51,62,140,135,8.4,7.4,94.5,33.0,6,39.7],
+  [7,9,9,3,7.5,5,52,58,195,143,10.1,8.6,95.0,42.5,3,48.1],
+  [10,4,7.5,4.5,5.5,6,53,45,195,135,9.4,8.2,81.0,49.5,2,46.8],
+  [8,9,6,null,2.5,11,53,63,190,150,9.1,8.7,99.5,66.5,4,53.2],
+  [9,6,4.5,3.5,2,10,44,50,130,120,8.8,6.6,82.0,44.0,0,45.4],
+  [9,4,6,2,0.5,5,53,40,190,116,6.6,7.6,44.0,38.0,4,30.9],
+];
+
+const male = [
+  [7,8,0,5.5,4.5,7,53,52,190,150,8.0,8.5,73.5,34.5,1,41.5],
+  [5,6.5,1,3,0.5,6,53,40,150,113,5.5,6.8,65.0,35.0,7,29.6],
+  [null,2,null,null,5.5,6,45,63,200,150,4.9,8.8,32.5,20.5,8,19.6],
+  [9,9,7,7.5,6,13,53,50,200,141,12.9,8.5,94.0,60.5,1,57.1],
+  [7,4.5,1,3.5,1,7,53,60,195,117,6.0,8.1,86.0,25.5,2,38.4],
+  [9,7,9,null,5,12,53,60,200,150,10.5,8.9,99.5,71.5,8,52.0],
+  [10,10,5,5,5.5,8,36,63,185,150,10.9,8.3,104.0,54.5,5,51.5],
+  [10,6,7.5,5.5,2.5,6,45,0,200,146,9.4,7.5,88.5,56.0,7,44.3],
+  [4,6.5,6,4,1,7,42,55,150,80,7.1,6.3,86.5,58.5,7,41.0],
+  [4,5.5,8,1.5,3.5,12,52,45,200,140,8.6,8.4,73.0,28.5,3,38.3],
+  [7,5,5.5,1.5,3,9,47,0,200,138,7.8,7.4,88.5,64.5,6,45.7],
+  [9,4.5,6.5,7.5,2,3,53,65,200,148,8.1,8.9,108.5,66.5,3,55.3],
+  [6,6,7.5,3.5,2.5,9,53,60,190,142,9.6,8.5,75.5,62.0,5,46.4],
+  [null,9,5,1,5.5,10,52,62,175,146,7.6,8.3,84.5,50.5,4,44.2],
+  [7,7,6,3,4,9,44,58,190,75,9.0,7.0,83.0,46.5,6,40.9],
+  [7,6,7.5,3,1.5,3,44,62,185,135,7.0,8.2,78.5,51.5,2,44.4],
+  [9,10,2,6,3,2,0,60,193,150,7.7,7.7,98.5,42.5,4,44.9],
+  [8,5.5,5.5,2,4,7,53,55,190,139,8.0,8.4,86.5,67.5,5,48.3],
+  [10,6.5,6,1,7,3,44,58,145,150,9.6,7.6,85.0,44.0,7,40.9],
+  [9,8,8,8,0.5,2,53,64,200,148,8.9,8.9,105.0,55.0,3,52.4],
+  [9,8,6.5,7,3.5,9,52,63,200,148,10.8,8.5,105.0,68.0,2,58.1],
+  [10,10,1,1.5,7,4,53,62,200,150,8.4,8.9,103.0,73.0,4,55.0],
+  [10,4,4,8,2,11,49,30,190,142,10.3,7.9,75.5,76.0,0,54.8],
+  [7,7,8,3,3,9,49,60,195,138,9.3,8.4,98.0,71.0,4,53.8],
+  [10,10,3.5,7.5,6.5,10,52,63,200,144,11.9,8.8,107.5,93.5,0,68.4],
+  [9,4.5,5,2,5,7,0,0,195,112,8.1,5.9,88.5,64.0,2,48.4],
+  [6,5.5,7.5,0.5,6.5,7,38,35,185,115,8.1,7.1,92.5,78.5,3,53.3],
+  [10,2.5,6,1,2.5,7,0,63,200,132,5.5,7.6,32.0,36.5,6,24.9],
+];
+
+const all = [
+  ...female.map((r,i)=>({sec:'F',idx:i,r})),
+  ...male.map((r,i)=>({sec:'M',idx:i,r})),
+];
+
+// =========================================================
+// HELPERS
+// =========================================================
+function absAdj(a){ return 2 - a; }
+function letterGrade(score){
+  if(score >= 95) return ['A','+'];
+  if(score >= 90) return ['A',''];
+  if(score >= 85) return ['B','+'];
+  if(score >= 80) return ['B',''];
+  if(score >= 75) return ['C','+'];
+  if(score >= 70) return ['C',''];
+  if(score >= 65) return ['D','+'];
+  if(score >= 60) return ['D',''];
+  return ['F',''];
+}
+function letterFullName(score){
+  const [l,m] = letterGrade(score);
+  return l+m;
+}
+function mean(arr){ return arr.reduce((a,b)=>a+b,0)/arr.length; }
+
+// =========================================================
+// HISTOGRAMS
+// =========================================================
+function buildHist(containerId, datasets){
+  const bins = [
+    [15,25],[25,30],[30,35],[35,40],[40,45],[45,50],[50,55],[55,60],[60,65],[65,75]
+  ];
+  const labels = ['15-25','25-30','30-35','35-40','40-45','45-50','50-55','55-60','60-65','65+'];
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  // Compute counts per dataset
+  const counts = datasets.map(ds => bins.map(([lo,hi])=>ds.values.filter(v=>v>=lo && v<hi).length));
+  const maxCount = Math.max(...counts.flat()) || 1;
+  bins.forEach(([lo,hi], i)=>{
+    const col = document.createElement('div');
+    col.className = 'bar-col';
+    const stack = document.createElement('div');
+    stack.style.width='100%';
+    stack.style.height='100%';
+    stack.style.display='flex';
+    stack.style.alignItems='flex-end';
+    stack.style.gap = datasets.length>1 ? '2px':'0';
+    datasets.forEach((ds, di)=>{
+      const c = counts[di][i];
+      const bar = document.createElement('div');
+      bar.className = 'bar ' + (ds.cls || '');
+      bar.style.height = (c/maxCount*100)+'%';
+      bar.style.flex = '1';
+      bar.style.minHeight = c>0 ? '2px':'0';
+      bar.dataset.count = c;
+      bar.dataset.label = ds.label;
+      bar.dataset.range = labels[i];
+      bar.addEventListener('mouseenter', e=>{
+        const tt = document.getElementById('tooltip');
+        tt.innerHTML = `<b>${ds.label}</b><br>${labels[i]} → <b>${c}</b> student${c===1?'':'s'}`;
+        tt.classList.add('show');
+      });
+      bar.addEventListener('mousemove', e=>{
+        const tt = document.getElementById('tooltip');
+        tt.style.left = (e.clientX+12)+'px';
+        tt.style.top = (e.clientY-30)+'px';
+      });
+      bar.addEventListener('mouseleave', ()=>{
+        document.getElementById('tooltip').classList.remove('show');
+      });
+      stack.appendChild(bar);
+    });
+    col.appendChild(stack);
+    const lab = document.createElement('div');
+    lab.className = 'bar-label';
+    lab.textContent = labels[i];
+    col.appendChild(lab);
+    container.appendChild(col);
+  });
+}
+
+buildHist('combinedHist', [
+  { values: all.map(s=>s.r[15]), label: 'Both sections', cls: '' }
+]);
+buildHist('splitHist', [
+  { values: female.map(r=>r[15]), label: 'Female', cls: 'f' },
+  { values: male.map(r=>r[15]), label: 'Male', cls: 'm' }
+]);
+
+// =========================================================
+// LAB CONTROLS
+// =========================================================
+let state = {
+  myCw: 46,
+  myFinal: 15,
+  myAbs: 2,
+  classFinalMult: 0.55, // realistic
+  curve: 'B'
+};
+
+const CURVE_TARGETS = {
+  'C+': 75, 'B-': 78, 'B': 80, 'none': null
+};
+
+// Bind sliders
+function bindSlider(id, key, labelId, formatter){
+  const el = document.getElementById(id);
+  const lab = document.getElementById(labelId);
+  el.addEventListener('input', e=>{
+    state[key] = parseFloat(e.target.value);
+    lab.textContent = formatter ? formatter(state[key]) : state[key];
+    render();
+  });
+}
+bindSlider('myCw','myCw','myCwLabel', v=>v.toFixed(1));
+bindSlider('myFinal','myFinal','myFinalLabel', v=>v.toFixed(1));
+bindSlider('myAbs','myAbs','myAbsLabel', v=>{
+  const adj = absAdj(v);
+  return v + (adj>=0 ? ` (+${adj})` : ` (${adj})`);
+});
+
+// Segmented controls
+function bindSeg(segId, key, render){
+  const seg = document.getElementById(segId);
+  seg.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      seg.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      render(btn);
+    });
+  });
+}
+bindSeg('classFinalSeg','classFinalMult', btn=>{
+  state.classFinalMult = parseFloat(btn.dataset.mult);
+  document.getElementById('classFinalLabel').textContent = btn.textContent.toUpperCase();
+  render();
+});
+bindSeg('curveSeg','curve', btn=>{
+  state.curve = btn.dataset.curve;
+  document.getElementById('curveLabel').textContent = btn.textContent.split(' ')[0].toUpperCase();
+  render();
+});
+
+// =========================================================
+// CORE CALCULATION
+// =========================================================
+function computeAll(){
+  // Each student's raw final = CW + absenceAdj + finalExamSim
+  // We need to simulate everyone's final exam.
+  // Approach: assume final-exam % follows the class's Exam2 % per-student
+  //           scaled to the chosen class-final mean multiplier.
+  //           This preserves individual variance.
+
+  // Class baseline: Exam2 mean is 53.31% of /100. We scale each student's exam2-% 
+  // to a new mean = classFinalMult, keeping individual rank.
+  
+  const exam2Pcts = all.map(s => s.r[13]/100);
+  const e2Mean = mean(exam2Pcts);
+  const targetMean = state.classFinalMult;
+  // shift+scale: center on e2Mean, scale by (targetMean / e2Mean) so mean lands on targetMean
+  // simpler: each student's projected final % = exam2% * (targetMean/e2Mean), capped [0,1]
+  const scale = targetMean / e2Mean;
+  
+  const projected = all.map((s, i)=>{
+    const finalPct = Math.max(0, Math.min(1, exam2Pcts[i] * scale));
+    const finalScore = finalPct * 25;
+    const cw = s.r[15];
+    const abs = s.r[14];
+    const raw = cw + finalScore + absAdj(abs);
+    return { sec: s.sec, idx: s.idx, cw, abs, finalScore, raw };
+  });
+
+  // Compute curve offset
+  const rawMean = mean(projected.map(p=>p.raw));
+  let curveOffset = 0;
+  if(CURVE_TARGETS[state.curve] !== null){
+    curveOffset = CURVE_TARGETS[state.curve] - rawMean;
+  }
+  projected.forEach(p => p.curved = Math.max(0, Math.min(100, p.raw + curveOffset)));
+
+  // My own
+  const myRaw = state.myCw + state.myFinal + absAdj(state.myAbs);
+  const myCurved = Math.max(0, Math.min(100, myRaw + curveOffset));
+
+  return { projected, curveOffset, rawMean, myRaw, myCurved };
+}
+
+// =========================================================
+// RENDER
+// =========================================================
+function render(){
+  const { projected, curveOffset, rawMean, myRaw, myCurved } = computeAll();
+
+  // My grade
+  const [l,m] = letterGrade(myCurved);
+  document.getElementById('myGrade').innerHTML = l + (m ? `<span class="pm">${m}</span>` : '');
+  document.getElementById('myFinalScore').textContent = myCurved.toFixed(1);
+  document.getElementById('myFinalRaw').textContent = curveOffset === 0 
+    ? `(no curve · raw ${myRaw.toFixed(1)})` 
+    : `(raw ${myRaw.toFixed(1)} ${curveOffset>=0?'+':''}${curveOffset.toFixed(1)} curve)`;
+
+  // Color the grade
+  const gradeEl = document.getElementById('myGrade');
+  const colors = {A:'#7dd3a9',B:'#e8c547',C:'#e0a87d',D:'#e07a8b',F:'#e0726b'};
+  gradeEl.style.color = colors[l] || 'var(--accent)';
+
+  // Grade distribution
+  const grades = ['A+','A','B+','B','C+','C','D+','D','F'];
+  const ranges = [[95,101],[90,95],[85,90],[80,85],[75,80],[70,75],[65,70],[60,65],[0,60]];
+  const dist = grades.map((g,i)=>{
+    const [lo,hi] = ranges[i];
+    return projected.filter(p=>p.curved>=lo && p.curved<hi).length;
+  });
+  const myLetter = l + m;
+  const myDistIdx = grades.indexOf(myLetter);
+  const distEl = document.getElementById('gradeDist');
+  const maxCount = Math.max(...dist) || 1;
+  distEl.innerHTML = grades.map((g,i)=>{
+    const c = dist[i];
+    const pct = (c/projected.length*100).toFixed(0);
+    const w = (c/maxCount*100);
+    const isMe = i===myDistIdx;
+    return `<div class="gd-row">
+      <span class="gd-letter">${g}</span>
+      <div class="gd-bar-wrap"><div class="gd-bar ${isMe?'me':''}" style="width:${w}%"></div></div>
+      <span class="gd-count">${c}</span>
+      <span class="gd-pct">${pct}%</span>
+    </div>`;
+  }).join('');
+
+  // My rank
+  const sorted = [...projected].sort((a,b)=>b.curved-a.curved);
+  const myRank = sorted.findIndex(p=>p.curved <= myCurved) + 1; // approx
+  const pct = (myRank/(projected.length+1)*100);
+  document.getElementById('myRank').textContent = `#${myRank} of ${projected.length+1}`;
+  let pctLabel = '';
+  if(pct <= 25) pctLabel = `— top ${Math.round(pct)}%`;
+  else if(pct <= 50) pctLabel = `— upper half (${Math.round(pct)}%)`;
+  else if(pct <= 75) pctLabel = `— lower half (${Math.round(pct)}%)`;
+  else pctLabel = `— bottom ${Math.round(100-pct)}%`;
+  document.getElementById('myPercentile').textContent = pctLabel;
+
+  // Scenarios
+  renderScenarios(curveOffset);
+}
+
+function renderScenarios(curveOffset){
+  // What final exam score do I need for each letter grade?
+  // myCurved = myCw + finalExam + absAdj + curveOffset
+  // finalExam = target - myCw - absAdj - curveOffset
+  const targets = [
+    ['A+',95,'#7dd3a9'],
+    ['A',90,'#7dd3a9'],
+    ['B+',85,'#e8c547'],
+    ['B',80,'#e8c547'],
+    ['C+',75,'#e0a87d'],
+    ['C',70,'#e0a87d'],
+    ['D',60,'#e07a8b'],
+  ];
+  const myAdj = absAdj(state.myAbs);
+  const el = document.getElementById('scenarios');
+  el.innerHTML = targets.map(([letter,t,color])=>{
+    const needed = t - state.myCw - myAdj - curveOffset;
+    let label, sub;
+    if(needed <= 0){
+      label = '✓ Locked';
+      sub = 'any final score gets you here';
+    } else if(needed > 25){
+      label = '✗ Impossible';
+      sub = `would need ${needed.toFixed(1)}/25`;
+    } else {
+      label = needed.toFixed(1) + ' / 25';
+      const pct = (needed/25*100).toFixed(0);
+      sub = `${pct}% on the final`;
+    }
+    return `<div class="scn" onclick="loadScenario(${needed})">
+      <div class="scn-label" style="color:${color}">▸ for ${letter}</div>
+      <div class="scn-val">${label}</div>
+      <div class="scn-sub">${sub}</div>
+    </div>`;
+  }).join('');
+}
+
+function loadScenario(needed){
+  const v = Math.max(0, Math.min(25, needed));
+  state.myFinal = v;
+  document.getElementById('myFinal').value = v;
+  document.getElementById('myFinalLabel').textContent = v.toFixed(1);
+  render();
+}
+window.loadScenario = loadScenario;
+
+// =========================================================
+// TABLE
+// =========================================================
+function renderTable(view){
+  const rows = view==='female' ? female.map((r,i)=>({sec:'F',idx:i,r})) :
+               view==='male' ? male.map((r,i)=>({sec:'M',idx:i,r})) :
+               all;
+  // Sort by CW desc
+  const sorted = [...rows].sort((a,b)=>b.r[15]-a.r[15]);
+  const tb = document.getElementById('tableBody');
+  tb.innerHTML = sorted.map((s,i)=>{
+    const r = s.r;
+    const fmt = (v,max)=>{
+      if(v===null) return '<span style="color:var(--ink-faint)">—</span>';
+      const pct = v/max;
+      const cls = pct < 0.5 ? 'lo' : (pct > 0.85 ? 'hi' : '');
+      return `<span class="${cls}">${typeof v==='number'?v.toFixed(1):v}</span>`;
+    };
+    return `<tr>
+      <td>${i+1}</td>
+      <td style="color:${s.sec==='F'?'var(--pink)':'var(--blue)'}">${s.sec}</td>
+      <td>${fmt(r[10],16)}</td>
+      <td>${fmt(r[11],9)}</td>
+      <td>${fmt(r[12],120)}</td>
+      <td>${fmt(r[13],100)}</td>
+      <td>${r[14]}</td>
+      <td><b>${r[15].toFixed(1)}</b></td>
+    </tr>`;
+  }).join('');
+}
+renderTable('all');
+bindSeg('tableSeg', null, btn=>{ renderTable(btn.dataset.view); });
+
+// Initial render
+render();
+</script>
+</body>
+</html>
